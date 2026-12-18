@@ -115,7 +115,7 @@ class Family::TasksController < Family::BaseController
   end
 
   def task_params
-    params.require(:family_task).permit(:list_id, :title, :notes, :tags, :assignee_id)
+    params.require(:family_task).permit(:list_id, :title, :notes, :tags, :assignee_id, :due_on)
   end
 
   # Quick-add keeps you where you were: on the overview, or in the view you

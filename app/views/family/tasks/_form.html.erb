@@ -33,6 +33,7 @@
     <%= f.text_area :notes, rows: 3, class: "form-control" %>
   </div>
 
+      <%= render "due_field", f: f %>
   <% unless task.persisted? %><%= render "family/shared/notify_checkbox" %><% end %>
   <%= f.submit (task.persisted? ? "Save task" : "Add task"), class: "btn btn-primary" %>
   <%= link_to "Cancel", family_tasks_path, class: "btn btn-link fa-muted" %>

@@ -28,6 +28,7 @@
       <%= f.collection_select :assignee_id, @people, :id, :display_name, { include_blank: "Anyone" }, id: "quick_person", class: "form-select", "aria-label": "Assign to" %>
       <%= f.label :tags, "Tags", for: "quick_tags" %>
       <%= f.text_field :tags, id: "quick_tags", class: "form-control", "aria-label": "Tags" %>
+      <%= render "due_field", f: f %>
       <%= render "family/shared/notify_checkbox", compact: true, id: "quick" %>
       <div class="line"><button type="button" class="btn btn-light" id="dismiss">Cancel</button><%= f.submit "Add task", class: "primary" %></div>
     <% end %>

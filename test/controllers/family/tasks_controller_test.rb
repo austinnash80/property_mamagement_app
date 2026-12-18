@@ -8,6 +8,20 @@ class Family::TasksControllerTest < ActionDispatch::IntegrationTest
     Family::Task.create!(list: @list, title: "Replace the faucet")
   end
 
+  test "due date can be added, edited and cleared" do
+    post family_tasks_path, params: { quick: 1, list: @list.id,
+      family_task: { title: "Check budget", list_id: @list.id, due_on: "2027-01-05" } }
+    task = @list.tasks.find_by!(title: "Check budget")
+    assert_equal Date.new(2027, 1, 5), task.due_on
+    get family_tasks_path(list: @list.id)
+    assert_select "time[datetime='2027-01-05']", text: "Due Jan 5, 2027"
+    assert_select "input[type=date][required]", count: 0
+    patch family_task_path(task), params: { family_task: { due_on: "2027-01-10" } }
+    assert_equal Date.new(2027, 1, 10), task.reload.due_on
+    patch family_task_path(task), params: { family_task: { due_on: "" } }
+    assert_nil task.reload.due_on
+  end
+
   test "list switcher links existing lists and offers missing suggestions" do
     finance = Family::List.create!(name: "Finances")
     get family_tasks_path(list: @list.id)

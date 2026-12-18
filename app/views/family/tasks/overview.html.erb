@@ -19,6 +19,7 @@
     <% end %>
     <%= f.submit "Add", class: "btn btn-primary" %>
   </div>
+      <%= render "due_field", f: f %>
   <div class="mt-1"><%= render "family/shared/notify_checkbox", compact: true, id: "quick" %></div>
 <% end %>
 
@@ -36,6 +37,7 @@
             <% tasks.first(preview).each do |task| %>
               <li>
                 <span class="fa-card-title"><%= task.title %></span>
+                <%= render "due_date", task: task %>
               </li>
             <% end %>
           </ul>
