@@ -235,6 +235,33 @@
 .desk .fa-task{padding:12px 4px;gap:1px}
 .desk .primary{padding:12px}
 }
+
+.calendar .panel{overflow:hidden}
+.calendar .tools{border-bottom:1px solid #e2e8ee}
+.calendar .fa-cal-head{padding:14px 18px;margin:0}
+.calendar .fa-cal-nav h2{font:650 18px system-ui;text-align:center;letter-spacing:-.02em}
+.calendar .fa-cal-step{width:36px;height:36px;border-radius:9px;color:#164761}
+.calendar .fa-cal{border-radius:0;border:0;border-top:1px solid #e2e8ee;background:#e2e8ee}
+.calendar .fa-cal-dow{background:#f6f8fa;padding:10px 0;color:#53647a}
+.calendar .fa-cal-date{text-align:left}
+.calendar .fa-cal-add{font:550 13px/28px system-ui;text-align:center;width:28px;height:28px;padding:0;color:#374b60;border-radius:50%}
+.calendar .fa-is-today{background:#effafa}
+.calendar .fa-is-today .fa-cal-add,.calendar .fa-cal-add:hover{background:#09697a;color:white}
+.calendar .fa-cal-event{padding:5px;border-radius:5px;font-size:12px}
+.calendar .fa-cal-when{background:#e5f2f4;color:#09697a;padding:8px 0;border-radius:9px;margin:0 10px}
+.calendar .fa-task-title{overflow-wrap:anywhere}
+.calendar .mobile-events{display:none}
+@media(max-width:760px){
+  .calendar .fa-cal-head{padding:10px 6px}
+  .calendar .fa-cal-nav{gap:1px}
+  .calendar .fa-cal-nav h2{font-size:15px;min-width:0;width:clamp(110px,36vw,150px)}
+  .calendar .fa-cal-day{padding:3px 0;min-height:54px;text-align:center}
+  .calendar .fa-cal-date{text-align:center}
+  .calendar .fa-cal-event{display:inline-block;vertical-align:top;width:6px;height:6px;padding:0;font-size:0;background:#167888;overflow:hidden}
+  .calendar .mobile-events{display:block}
+  .calendar .agenda-link{display:block;padding:14px;border-top:1px solid #e2e8ee;overflow-wrap:anywhere;color:#16283e}
+  .calendar .agenda-link strong{display:block;font-size:12px;color:#09697a}
+}
     </style>
   </head>
   <body>

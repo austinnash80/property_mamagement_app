@@ -26,6 +26,9 @@ class Family::EventsControllerTest < ActionDispatch::IntegrationTest
     get family_calendar_path
     assert_response :success
     assert_select "a.fa-cal-event", text: /Dentist/
+    assert_select ".calendar .tools input[type=search]"
+    assert_select "section#upcoming[hidden]"
+    assert_select "#month .fa-cal-day"
     assert_select "a.fa-cal-task", 0
     assert_no_match "Fix the gate latch", response.body
   end
