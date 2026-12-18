@@ -1,0 +1,14 @@
+<nav class="d-flex flex-wrap gap-2 my-3" aria-label="Task lists">
+  <% @lists.each do |list| %>
+    <%= link_to list.name, family_tasks_path(list: list.id),
+          class: "btn btn-sm rounded-pill px-3 #{list == @list ? 'btn-primary' : 'btn-light border'}",
+          aria: { current: ("page" if list == @list) } %>
+  <% end %>
+  <% { "Finances" => "#0f766e", "Health & Wellness" => "#7c3aed" }.each do |name, color| %>
+    <% unless @lists.any? { |list| list.name.strip.casecmp?(name) } %>
+      <%= button_to "+ #{name}", family_lists_path, params: { family_list: { name: name, color: color } },
+            class: "btn btn-sm btn-outline-secondary rounded-pill px-3" %>
+    <% end %>
+  <% end %>
+  <%= link_to "+ New list", new_family_list_path, class: "btn btn-sm btn-link" %>
+</nav>

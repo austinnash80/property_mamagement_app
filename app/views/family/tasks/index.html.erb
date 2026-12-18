@@ -10,6 +10,7 @@
 %>
 <div class="desk">
   <%= link_to "← All views", family_todo_path %>
+  <%= render "list_switcher" %>
   <div class="line"><h2><%= view_name %></h2><button class="primary" id="createTask">＋ New task</button></div>
   <dialog id="editor" aria-label="Task details">
     <h3>New task</h3>

@@ -8,6 +8,16 @@ class Family::TasksControllerTest < ActionDispatch::IntegrationTest
     Family::Task.create!(list: @list, title: "Replace the faucet")
   end
 
+  test "list switcher links existing lists and offers missing suggestions" do
+    finance = Family::List.create!(name: "Finances")
+    get family_tasks_path(list: @list.id)
+    assert_select "nav[aria-label='Task lists']" do
+      assert_select "a[href='#{family_tasks_path(list: finance.id)}']", text: "Finances"
+      assert_select "button", text: "+ Finances", count: 0
+      assert_select "button", text: "+ Health & Wellness"
+    end
+  end
+
   test "list quick add has accessible field names" do
     get family_tasks_path(list: @list.id)
     assert_select ".quick-task label[for=quick_task_title]", text: "Task name"
