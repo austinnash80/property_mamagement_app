@@ -8,6 +8,14 @@ class Family::TasksControllerTest < ActionDispatch::IntegrationTest
     Family::Task.create!(list: @list, title: "Replace the faucet")
   end
 
+  test "list quick add has accessible field names" do
+    get family_tasks_path(list: @list.id)
+    assert_select ".quick-task label[for=quick_task_title]", text: "Task name"
+    assert_select "select[aria-label='Task list']"
+    assert_select "select[aria-label='Assign to']"
+    assert_select "input[aria-label='Tags']"
+  end
+
   test "a blank quick-add goes back to the list with the error and the tasks still showing" do
     post family_tasks_path, params: { quick: 1, list: @list.id, family_task: { title: " ", list_id: @list.id } }
     assert_redirected_to family_tasks_path(list: @list.id)
