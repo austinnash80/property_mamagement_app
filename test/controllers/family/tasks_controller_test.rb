@@ -13,8 +13,8 @@ class Family::TasksControllerTest < ActionDispatch::IntegrationTest
     get family_tasks_path(list: @list.id)
     assert_select "nav[aria-label='Task lists']" do
       assert_select "a[href='#{family_tasks_path(list: finance.id)}']", text: "Finances"
-      assert_select "button", text: "+ Finances", count: 0
-      assert_select "button", text: "+ Health & Wellness"
+      assert_select "input[type=submit][value='+ Finances']", count: 0
+      assert_select "input[type=submit][value='+ Health & Wellness']"
     end
   end
 
