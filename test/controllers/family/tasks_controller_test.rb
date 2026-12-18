@@ -14,6 +14,9 @@ class Family::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_select "select[aria-label='Task list']"
     assert_select "select[aria-label='Assign to']"
     assert_select "input[aria-label='Tags']"
+    assert_select ".tools input[type=search]", count: 1
+    assert_select "#open .fa-task-title", text: "Replace the faucet"
+    assert_select ".tools button[aria-pressed=true]", text: /Open/
   end
 
   test "a blank quick-add goes back to the list with the error and the tasks still showing" do
