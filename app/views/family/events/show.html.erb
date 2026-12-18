@@ -34,7 +34,7 @@
       <% end %>
 
       <dt class="col-4 col-sm-3 fa-muted fw-normal">Who</dt>
-      <dd class="col-8 col-sm-9"><%= @display_event.person&.display_name || "Everyone" %></dd>
+      <dd class="col-8 col-sm-9"><%= @display_event.calendar_name %></dd>
 
       <% if @display_event.notes.present? %>
         <dt class="col-4 col-sm-3 fa-muted fw-normal">Notes</dt>

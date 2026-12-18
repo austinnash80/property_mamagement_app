@@ -17,12 +17,6 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Nash Family">
     <%= yield :head %>
-    <%# Same palette and fonts as the property-management section: Playfair title on a
-        Verdana body, #fafafa page on a white header, blue underline on nav hover.
-        header.scss asks for Open Sans but scaffolds.scss wins, so Verdana is what
-        the property management pages actually render. %>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css?family=Playfair+Display+SC&display=swap" rel="stylesheet">
     <style>
       body { font-family: verdana, arial, helvetica, sans-serif; font-size: 13px; line-height: 18px;
              background: #fafafa; color: #333; }
@@ -185,12 +179,112 @@
         .fa-nav a, .fa-nav form { padding: .9em .35em; }
         .fa-task { padding: .85rem; }
       }
+    body {background:#f6f8fa;color:#16283e;font:14px/1.5 system-ui,sans-serif;--bs-link-color:#14677b}
+.fa-header{background:white;box-shadow:0 1px #dde4eb}
+.fa-header .bar,.desk .line,.desk .tools,.fa-header h1 a {display:flex;align-items:center;gap:16px}
+.fa-header .bar {max-width:1120px;margin:auto;padding:14px 20px;flex-wrap:wrap}
+.fa-header h1 a {gap:10px;color:#132f46;font:700 19px system-ui;letter-spacing:-.6px}
+.fa-header h1 a:before{content:"N";background:#164761;color:white;border-radius:10px;font:italic 800 21px/34px Georgia;width:34px;text-align:center}
+.fa-nav{margin:0 auto;gap:6px}
+.fa-nav a{font:550 14px system-ui;color:#526178;padding:10px 14px;border-radius:8px}
+.fa-nav a:after{display:none}
+.fa-nav a.active,.fa-nav a:hover{background:#e5f2f4;color:#086276}
+.desk{max-width:960px;margin:44px auto;padding:0 22px 40px}
+.desk a{text-decoration:none}
+.desk .line{justify-content:space-between;margin:16px 0 24px}
+.desk h2{font:700 clamp(24px,4vw,34px)/1.2 system-ui;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere}
+.desk button,.desk summary{cursor:pointer}
+.desk .primary{background:#09697a;color:white;border:0;border-radius:9px;padding:12px 17px;font-weight:600;white-space:nowrap;box-shadow:0 2px 3px #16375018}
+.desk .primary:hover{background:#084c60}
+.desk .panel{background:white;border:1px solid #dde4ea;border-radius:15px;box-shadow:0 3px 8px #12345606}
+.desk .tools{padding:0 20px;gap:24px;flex-wrap:wrap}
+.tools button{background:none;border:0;padding:20px 0;color:#53647a;font-weight:600;border-bottom:2px solid transparent}
+.tools button[aria-pressed=true]{color:#076778;border-color:currentColor}
+.tools b{background:#eef2f6;padding:2px 7px;border-radius:6px;font-size:12px;margin-left:4px}
+.tools input{margin-left:auto;border:1px solid #dce3e9;border-radius:8px;padding:8px 12px;width:215px}
+.desk .fa-task{margin:0;border:0;border-top:1px solid #e6ebef;padding:15px 18px 15px 10px;align-items:center;gap:6px;border-radius:0;background:none;box-shadow:none}
+.desk .fa-task:hover{background:#f7fbfc}
+.desk .fa-task.done{opacity:1;color:#667688}
+.desk .fa-task-title{font-size:15px;overflow-wrap:anywhere}
+.desk .fa-task-meta{align-items:center;margin-top:6px;gap:8px;color:#526479}
+.desk .fa-chip{border-radius:5px;background:#eef2f7;color:#455976;padding:2px 8px;font-weight:500}
+.desk .fa-chip:nth-child(3n+1){background:#e4effb}
+.desk .fa-chip:nth-child(3n+2){background:#dff2e9}
+.desk .fa-chip:nth-child(3n){background:#fff0d7}
+.desk .fa-check{width:44px;height:44px}
+.desk .fa-check span{width:20px;height:20px;border:1.6px solid #9caec0;border-radius:6px}
+.desk .fa-check.is-done span{background:#09697a;color:white}
+.desk details{position:relative}
+.desk summary{list-style:none;padding:10px;color:#617289;letter-spacing:2px}
+.desk summary::-webkit-details-marker{display:none}
+.desk details div{position:absolute;right:0;top:90%;background:white;border:1px solid #dde4eb;border-radius:10px;box-shadow:0 6px 20px #132f4620;z-index:5;padding:5px}
+.desk details a{display:block;padding:10px 25px;border-radius:5px}
+.desk details a:hover{background:#eff5f8}
+.desk dialog{border:none;border-radius:16px;width:min(440px,94%);padding:26px;color:inherit}
+.desk dialog::backdrop{background:#10273f66}
+.desk dialog label{display:block;margin:14px 0 5px;font-weight:600}
+.desk dialog .line{margin:22px 0 0}
+@media(max-width:760px){
+.fa-header .bar{gap:10px;padding:12px 14px}
+.fa-nav{width:100%;flex-wrap:nowrap;overflow:auto;gap:0}
+.fa-nav a{white-space:nowrap;padding:12px 5px;font-size:clamp(11px,3.2vw,13px)}
+.desk{margin-top:24px;padding:0 12px 32px}
+.desk .tools{gap:14px;padding:0 14px 12px}
+.tools button{padding:14px 0 10px}
+.tools input{width:100%;font-size:16px}
+.desk .fa-task{padding:12px 4px;gap:1px}
+.desk .primary{padding:12px}
+}
+
+.calendar .panel{overflow:hidden}
+.calendar .tools{border-bottom:1px solid #e2e8ee}
+.calendar .fa-cal-head{padding:14px 18px;margin:0}
+.calendar .fa-cal-nav h2{font:650 18px system-ui;text-align:center;letter-spacing:-.02em}
+.calendar .fa-cal-step{width:36px;height:36px;border-radius:9px;color:#164761}
+.calendar .fa-cal{border-radius:0;border:0;border-top:1px solid #e2e8ee;background:#e2e8ee}
+.calendar .fa-cal-dow{background:#f6f8fa;padding:10px 0;color:#53647a}
+.calendar .fa-cal-date{text-align:left}
+.calendar .fa-cal-add{font:550 13px/28px system-ui;text-align:center;width:28px;height:28px;padding:0;color:#374b60;border-radius:50%}
+.calendar .fa-is-today{background:#effafa}
+.calendar .fa-is-today .fa-cal-add,.calendar .fa-cal-add:hover{background:#09697a;color:white}
+.calendar .fa-cal-event{padding:5px;border-radius:5px;font-size:12px}
+.calendar .fa-cal-when{background:#e5f2f4;color:#09697a;padding:8px 0;border-radius:9px;margin:0 10px}
+.calendar .fa-task-title{overflow-wrap:anywhere}
+.calendar .mobile-events{display:none}
+@media(max-width:760px){
+  .calendar .fa-cal-head{padding:10px 6px}
+  .calendar .fa-cal-nav{gap:1px}
+  .calendar .fa-cal-nav h2{font-size:15px;min-width:0;width:clamp(110px,36vw,150px)}
+  .calendar .fa-cal-day{padding:3px 0;min-height:54px;text-align:center}
+  .calendar .fa-cal-date{text-align:center}
+  .calendar .fa-cal-event{display:inline-block;vertical-align:top;width:6px;height:6px;padding:0;font-size:0;background:#167888;overflow:hidden}
+  .calendar .mobile-events{display:block}
+  .calendar .agenda-link{display:block;padding:14px;border-top:1px solid #e2e8ee;overflow-wrap:anywhere;color:#16283e}
+  .calendar .agenda-link strong{display:block;font-size:12px;color:#09697a}
+}
+
+.calendar [data-owner]{--ink:#475569;--tint:#edf1f6;--dot:#64748b}
+.calendar [data-owner="austin"]{--ink:#194b96;--tint:#e2eeff;--dot:#3171da}
+.calendar [data-owner="christina"]{--ink:#893057;--tint:#fce6ef;--dot:#c43d78}
+.calendar [data-owner="andie"]{--ink:#6336a0;--tint:#efe7ff;--dot:#8953d4}
+.calendar [data-owner="family"]{--ink:#095e59;--tint:#dcf5ed;--dot:#078577}
+.people-key{display:flex;gap:10px 20px;flex-wrap:wrap;margin-bottom:18px;font-size:13px;font-weight:550}
+.people-key span{display:flex;align-items:center;gap:7px;color:var(--ink)}
+.people-key span:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--dot)}
+.calendar .fa-cal-event[data-owner],.calendar .fa-task[data-owner] .fa-chip,.calendar .fa-task[data-owner] .fa-cal-when{background:var(--tint);color:var(--ink)}
+.calendar .fa-cal-event:hover{box-shadow:inset 0 0 0 1px var(--dot)}
+.calendar .agenda-link[data-owner]{border-left:4px solid var(--dot)}
+.calendar .agenda-link strong,.calendar .fa-cal-when-m{color:var(--ink)}
+@media(max-width:760px){
+  .calendar .fa-cal-event[data-owner]{background:var(--dot);width:8px;height:8px}
+  .people-key{display:grid;grid-template-columns:1fr 1fr}
+}
     </style>
   </head>
   <body>
     <header class="fa-header mb-4">
-      <div class="container py-3">
-        <%= render "application/feature_menu", extra: "family/shared/push_menu" %>
+      <div class="bar">
+
         <h1><%= link_to "Nash Family", family_root_path %></h1>
         <%# The dashboard is itself the feature launcher, so it carries no nav. Every
             other page lists the Family App features; the title links back home. %>
@@ -204,12 +298,13 @@
             <%= link_to "Rae", family_rae_entries_path, class: ("active" if controller_name == "rae_entries") %>
           </nav>
         <% end %>
+        <%= render "application/feature_menu", extra: "family/shared/push_menu" %>
       </div>
     </header>
 
     <%# The card grid wants the full container; the reading-width pages don't. %>
     <%# The card grid and the month calendar want room; reading pages don't. %>
-    <% wide = controller_name == "dashboard" || (controller_name == "events" && action_name == "index") %>
+    <% wide = (controller_name == "tasks" && action_name == "index") || controller_name == "dashboard" || (controller_name == "events" && action_name == "index") %>
     <div class="container pb-5 <%= "fa-narrow" unless wide %>">
       <% if notice.present? %><div class="alert alert-success py-2"><%= notice %></div><% end %>
       <% if alert.present?  %><div class="alert alert-danger py-2"><%= alert %></div><% end %>

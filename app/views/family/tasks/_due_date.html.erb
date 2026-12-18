@@ -1,0 +1,3 @@
+<% if task.due_on %>
+  <time class="small text-nowrap" datetime="<%= task.due_on.iso8601 %>">Due <%= task.due_on.strftime("%b %-d, %Y") %></time>
+<% end %>

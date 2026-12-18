@@ -1,5 +1,20 @@
-<%# Month grid plus an upcoming list. %>
-
+<div class="desk calendar">
+  <div class="line">
+    <h2>Calendar</h2>
+    <%= link_to "＋ New event", new_family_event_path, class: "primary" %>
+  </div>
+  <div class="people-key" aria-label="Event colors">
+    <% (Family::Event::CALENDAR_NAMES + ["Entire family"]).each do |name| %>
+      <span data-owner="<%= name == "Entire family" ? "family" : name.downcase %>"><%= name %></span>
+    <% end %>
+  </div>
+  <div class="panel">
+    <div class="tools">
+      <button aria-pressed="true" aria-controls="month">Month</button>
+      <button aria-pressed="false" aria-controls="upcoming">Coming up</button>
+      <input type="search" aria-label="Search events" placeholder="Search events…">
+    </div>
+    <section id="month">
 <div class="fa-cal-head">
   <div class="fa-cal-nav">
     <%= link_to "‹", family_calendar_path(month: (@month - 1.month).strftime("%Y-%m")),
@@ -7,11 +22,9 @@
     <h2><%= @month.strftime("%B %Y") %></h2>
     <%= link_to "›", family_calendar_path(month: (@month + 1.month).strftime("%Y-%m")),
                 class: "fa-cal-step", "aria-label": "Next month" %>
-    <% unless @month == Family.today.beginning_of_month %>
-      <%= link_to "Today", family_calendar_path, class: "small text-decoration-none ms-2" %>
-    <% end %>
   </div>
-  <%= link_to "New event", new_family_event_path, class: "btn btn-primary btn-sm" %>
+      <%= link_to "Today", family_calendar_path, class: "btn btn-light border btn-sm" %>
+
 </div>
 
 <div class="fa-cal">
@@ -27,29 +40,26 @@
       classes << "fa-is-today"    if day == Family.today
     %>
     <div class="<%= classes.join(" ") %>">
-      <div class="fa-cal-date">
+      <div class="fa-cal-date" data-label="<%= day.strftime('%a, %b %-d') %>">
         <%= link_to day.day, new_family_event_path(date: day), class: "fa-cal-add",
                     title: "Add an event on #{day.strftime('%b %-d')}" %>
       </div>
 
-      <% events.first(3).each do |event| %>
-        <%= link_to family_event_path(event.series, occurrence_on: event.original_on), class: "fa-cal-item fa-cal-event", title: event.title do %>
+      <% events.each do |event| %>
+        <%= link_to family_event_path(event.series, occurrence_on: event.original_on), class: "fa-cal-item fa-cal-event", data: { owner: event.calendar_color, person: event.calendar_name }, title: "#{event.title} · #{event.calendar_name}" do %>
           <% if (t = event.short_time) %><span class="fa-cal-time"><%= t %></span><% end %>
-          <%= event.title %>
+          <%= event.title %><span class="visually-hidden"> · <%= event.calendar_name %></span>
         <% end %>
-      <% end %>
-      <% if events.size > 3 %>
-        <div class="fa-cal-more">+<%= events.size - 3 %> more</div>
       <% end %>
     </div>
   <% end %>
 </div>
-
-<section class="fa-group">
-  <div class="fa-group-head"><h3>Coming up</h3></div>
+<div class="mobile-events"></div>
+</section>
+<section id="upcoming" hidden>
   <% if @upcoming.any? %>
     <% @upcoming.each do |event| %>
-      <div class="fa-task" style="--fa-list: #0f766e">
+      <div class="fa-task" data-owner="<%= event.calendar_color %>">
         <div class="fa-cal-when">
           <div class="fa-cal-when-d"><%= event.starts_on.strftime("%-d") %></div>
           <div class="fa-cal-when-m"><%= event.starts_on.strftime("%b") %></div>
@@ -63,12 +73,53 @@
             <span><%= event.time_label %></span>
             <% if event.series.repeating? %><span><%= event.series.repeat_label %></span><% end %>
             <% if event.location.present? %><span><%= event.location %></span><% end %>
-            <% if event.person %><span class="fa-chip"><%= event.person.display_name %></span><% end %>
+            <span class="fa-chip"><%= event.calendar_name %></span>
           </div>
         </div>
       </div>
     <% end %>
   <% else %>
-    <p class="fa-muted small mb-0">Nothing on the calendar yet. <%= link_to "Add the first event", new_family_event_path %>.</p>
+    <p class="fa-muted p-4 mb-0">Nothing on the calendar yet. <%= link_to "Add the first event", new_family_event_path %>.</p>
   <% end %>
 </section>
+    <p role="status" class="text-center text-secondary p-3 mb-0" hidden>No matching events</p>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.querySelector('.calendar')
+  const search = root.querySelector('input[type=search]')
+  const tabs = root.querySelectorAll('.tools button')
+  const mobile = root.querySelector('.mobile-events')
+  function refresh() {
+    const term = search.value.trim().toLowerCase()
+    const panel = root.querySelector('section:not([hidden])')
+    let found = false
+    mobile.replaceChildren()
+    panel.querySelectorAll('.fa-cal-event, .fa-task').forEach(item => {
+      item.hidden = !item.textContent.toLowerCase().includes(term)
+      if (item.hidden) return
+      found = true
+      const day = item.closest('.fa-cal-day')
+      if (!day) return
+      const link = item.cloneNode(true)
+      link.className = 'agenda-link'
+      const date = document.createElement('strong')
+      date.textContent = day.querySelector('.fa-cal-date').dataset.label + ' · ' + item.dataset.person
+      link.querySelector('.visually-hidden')?.remove()
+      link.prepend(date)
+      mobile.append(link)
+    })
+    root.querySelector('[role=status]').hidden = !term || found
+  }
+  tabs.forEach(tab => tab.onclick = () => {
+    tabs.forEach(other => {
+      other.setAttribute('aria-pressed', String(tab === other))
+      document.getElementById(other.getAttribute('aria-controls')).hidden = tab !== other
+    })
+    refresh()
+  })
+  search.oninput = refresh
+  refresh()
+})()
+</script>

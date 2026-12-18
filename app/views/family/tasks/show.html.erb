@@ -10,6 +10,7 @@
       <% end %>
       <div class="flex-grow-1">
         <h2 class="h5 mb-1 <%= "text-decoration-line-through fa-muted" if @task.done? %>"><%= @task.title %></h2>
+        <%= render "due_date", task: @task %>
         <div>
           <span class="fa-chip" style="background: <%= @task.list.color %>1a; color: <%= @task.list.color %>"><%= @task.list.name %></span>
           <% @task.tag_list.each do |tag| %>

@@ -7,62 +7,75 @@
     elsif @person          then (@person == current_user ? "Assigned to you" : "Assigned to #{@person.display_name}")
     else  "All open tasks"
     end
-  view_color = @list&.color || "#2563eb"
 %>
-
-<div class="mb-2">
-  <%= link_to "← All views", family_todo_path, class: "small fa-muted text-decoration-none" %>
-</div>
-
-<div class="fa-page-head">
-  <h2>
-    <span class="fa-dot" style="background: <%= view_color %>"></span><%= view_name %>
-  </h2>
-</div>
-
-<%# Quick add, pre-filled for whichever view you are in. %>
-<%= form_with model: @task, url: family_tasks_path, local: true, class: "mb-3" do |f| %>
+<div class="desk">
+  <%= link_to "← All views", family_todo_path %>
+  <%= render "list_switcher" %>
+  <div class="line"><h2><%= view_name %></h2><button class="primary" id="createTask">＋ New task</button></div>
+  <dialog id="editor" aria-label="Task details">
+    <h3>New task</h3>
+    <%= form_with model: @task, url: family_tasks_path, local: true, class: "quick-task" do |f| %>
   <%= hidden_field_tag :quick, 1 %>
   <%= hidden_field_tag :list,   params[:list] %>
   <%= hidden_field_tag :tag,    params[:tag] %>
   <%= hidden_field_tag :person, params[:person] %>
-  <div class="input-group">
-    <%= f.text_field :title, class: "form-control", placeholder: "Add a task…", autocomplete: "off", required: true %>
-    <% if @lists.any? %>
-      <%= f.collection_select :list_id, @lists, :id, :name, {}, class: "form-select", style: "max-width: 13rem" %>
+
+      <%= f.label :title, "Task name", for: "quick_task_title" %>
+      <%= f.text_field :title, id: "quick_task_title", class: "form-control", required: true, autofocus: true %>
+      <%= f.label :list_id, "Task list", for: "quick_list" %>
+      <%= f.collection_select :list_id, @lists, :id, :name, {}, id: "quick_list", class: "form-select", "aria-label": "Task list" %>
+      <%= f.label :assignee_id, "Assign to", for: "quick_person" %>
+      <%= f.collection_select :assignee_id, @people, :id, :display_name, { include_blank: "Anyone" }, id: "quick_person", class: "form-select", "aria-label": "Assign to" %>
+      <%= f.label :tags, "Tags", for: "quick_tags" %>
+      <%= f.text_field :tags, id: "quick_tags", class: "form-control", "aria-label": "Tags" %>
+      <%= render "due_field", f: f %>
+      <%= render "family/shared/notify_checkbox", compact: true, id: "quick" %>
+      <div class="line"><button type="button" class="btn btn-light" id="dismiss">Cancel</button><%= f.submit "Add task", class: "primary" %></div>
     <% end %>
-    <%= f.submit "Add", class: "btn btn-primary" %>
-  </div>
-  <div class="row g-2 mt-2">
-    <div class="col-5 col-sm-4">
-      <%= f.collection_select :assignee_id, @people, :id, :display_name,
-            { include_blank: "Anyone" }, class: "form-select form-select-sm" %>
+  </dialog>
+  <div class="panel">
+    <div class="tools">
+      <button aria-pressed="true">Open <b><%= @open.size %></b></button>
+      <button aria-pressed="false" title="Up to 15 recent tasks">Completed <b><%= @done.size %></b></button>
+      <input type="search" aria-label="Search tasks" placeholder="Search tasks…">
     </div>
-    <div class="col-7 col-sm-8">
-      <%= f.text_field :tags, class: "form-control form-control-sm",
-            placeholder: "Tags, e.g. Errand", autocomplete: "off" %>
-    </div>
+    <section id="open"><%= render partial: "task", collection: @open, locals: { compact: true } %></section>
+    <section hidden><%= render partial: "task", collection: @done, locals: { compact: true } %></section>
+    <p class="text-center text-secondary py-4 m-0" role="status" hidden></p>
   </div>
-  <div class="mt-1"><%= render "family/shared/notify_checkbox", compact: true, id: "quick" %></div>
-<% end %>
-
-<% if @open.empty? %>
-  <p class="fa-muted text-center py-4 mb-0">
-    Nothing open here.
-    <%= link_to "Back to all views", family_todo_path, class: "text-decoration-none" %>
-  </p>
-<% else %>
-  <section class="fa-bucket" id="open">
-    <h2>Open <span class="fa-muted">(<%= @open.size %>)</span></h2>
-    <%= render partial: "task", collection: @open %>
-  </section>
-<% end %>
-
-<% if @done.any? %>
-  <details class="mt-4">
-    <summary class="fa-muted small">Recently completed (<%= @done.size %>)</summary>
-    <div class="mt-2"><%= render partial: "task", collection: @done %></div>
-  </details>
-<% end %>
-
-<p class="mt-3 small"><%= link_to "Archived work", family_archive_path, class: "text-decoration-none" %></p>
+  <div class="line small text-secondary"><span>Showing up to 15 recent completions</span><%= link_to "Archived work", family_archive_path %></div>
+</div>
+<script>
+(() => {
+  const root = document.querySelector('.desk')
+  const editor = root.querySelector('dialog')
+  root.querySelector('#createTask').onclick = () => editor.showModal()
+  root.querySelector('#dismiss').onclick = () => editor.close()
+  const search = root.querySelector('input[type=search]')
+  const tabs = root.querySelectorAll('.tools button')
+  const empty = root.querySelector('[role=status]')
+  let selected = 0
+  function refresh() {
+    const term = search.value.trim().toLowerCase()
+    let count = 0
+    root.querySelectorAll('.panel section').forEach((section,i) => {
+      section.hidden = selected !== i
+      tabs[i].setAttribute('aria-pressed', String(!section.hidden))
+      const rows = section.querySelectorAll('.fa-task')
+      tabs[i].querySelector('b').textContent = rows.length
+      rows.forEach(row => {
+        row.hidden = !row.querySelector('.fa-task-body').textContent.toLowerCase().includes(term)
+        if (!row.hidden && !section.hidden) count++
+      })
+    })
+    empty.hidden = count > 0
+    empty.textContent = term ? 'No matching tasks' : selected ? 'No recent completions' : 'All caught up'
+  }
+  tabs.forEach((tab,i) => tab.onclick = () => {selected = i; refresh()})
+  search.oninput = refresh
+  root.addEventListener('click', e => root.querySelectorAll('details[open]').forEach(menu => {
+    if (!menu.contains(e.target)) menu.open = false
+  }))
+  refresh()
+})()
+</script>

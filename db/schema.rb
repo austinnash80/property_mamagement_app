@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_10_16_000300) do
+ActiveRecord::Schema.define(version: 2026_12_18_000002) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -184,6 +184,7 @@ ActiveRecord::Schema.define(version: 2026_10_16_000300) do
     t.boolean "cancelled", default: false, null: false
     t.integer "repeat_weekday"
     t.integer "repeat_day_of_month"
+    t.string "person_label"
     t.index ["person_id"], name: "index_family_events_on_person_id"
     t.index ["recurrence_parent_id", "original_on"], name: "index_family_events_on_series_and_original_date", unique: true
     t.index ["starts_on"], name: "index_family_events_on_starts_on"
@@ -275,6 +276,7 @@ ActiveRecord::Schema.define(version: 2026_10_16_000300) do
     t.string "tags"
     t.bigint "created_by_id"
     t.datetime "archived_at"
+    t.date "due_on"
     t.index ["archived_at"], name: "index_family_tasks_on_archived_at"
     t.index ["assignee_id"], name: "index_family_tasks_on_assignee_id"
     t.index ["created_by_id"], name: "index_family_tasks_on_created_by_id"

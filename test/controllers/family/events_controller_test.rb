@@ -7,6 +7,22 @@ class Family::EventsControllerTest < ActionDispatch::IntegrationTest
     post login_path, params: { email: @user.email, password: "test-pass" }
   end
 
+  test "calendar distinguishes a child without an account, adults and shared events" do
+    { "andie" => "name:Andie", "austin" => @user.id, "christina" => @other.id, "family" => "" }.each do |color, value|
+      post family_events_path, params: { family_event: { title: color, starts_on: Family.today, person_id: value } }
+      assert_response :redirect
+    end
+    get family_calendar_path
+    %w[andie austin christina family].each do |color|
+      assert_select "a.fa-cal-event[data-owner=?]", color, text: /#{color}/
+    end
+    event = Family::Event.find_by!(person_label: "Andie")
+    get edit_family_event_path(event)
+    assert_select "option[selected][value='name:Andie']"
+    patch family_event_path(event), params: { family_event: { person_id: "" } }
+    assert_equal "Entire family", event.reload.calendar_name
+  end
+
   test "new event defaults who it's for to the signed-in person, with other choices still offered" do
     get new_family_event_path
     assert_response :success
@@ -14,7 +30,8 @@ class Family::EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "select#family_event_person_id" do
       assert_select "option[selected][value=?]", @user.id.to_s, text: "Austin"
       assert_select "option[value=?]", @other.id.to_s, text: "Christina"
-      assert_select "option[value='']", text: "Everyone"
+      assert_select "option[value='']", text: "Entire family"
+      assert_select "option", text: "Andie"
     end
   end
 
@@ -26,6 +43,9 @@ class Family::EventsControllerTest < ActionDispatch::IntegrationTest
     get family_calendar_path
     assert_response :success
     assert_select "a.fa-cal-event", text: /Dentist/
+    assert_select ".calendar .tools input[type=search]"
+    assert_select "section#upcoming[hidden]"
+    assert_select "#month .fa-cal-day"
     assert_select "a.fa-cal-task", 0
     assert_no_match "Fix the gate latch", response.body
   end

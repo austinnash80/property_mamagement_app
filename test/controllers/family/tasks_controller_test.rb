@@ -8,6 +8,41 @@ class Family::TasksControllerTest < ActionDispatch::IntegrationTest
     Family::Task.create!(list: @list, title: "Replace the faucet")
   end
 
+  test "due date can be added, edited and cleared" do
+    post family_tasks_path, params: { quick: 1, list: @list.id,
+      family_task: { title: "Check budget", list_id: @list.id, due_on: "2027-01-05" } }
+    task = @list.tasks.find_by!(title: "Check budget")
+    assert_equal Date.new(2027, 1, 5), task.due_on
+    get family_tasks_path(list: @list.id)
+    assert_select "time[datetime='2027-01-05']", text: "Due Jan 5, 2027"
+    assert_select "input[type=date][required]", count: 0
+    patch family_task_path(task), params: { family_task: { due_on: "2027-01-10" } }
+    assert_equal Date.new(2027, 1, 10), task.reload.due_on
+    patch family_task_path(task), params: { family_task: { due_on: "" } }
+    assert_nil task.reload.due_on
+  end
+
+  test "list switcher links existing lists and offers missing suggestions" do
+    finance = Family::List.create!(name: "Finances")
+    get family_tasks_path(list: @list.id)
+    assert_select "nav[aria-label='Task lists']" do
+      assert_select "a[href='#{family_tasks_path(list: finance.id)}']", text: "Finances"
+      assert_select "input[type=submit][value='+ Finances']", count: 0
+      assert_select "input[type=submit][value='+ Health & Wellness']"
+    end
+  end
+
+  test "list quick add has accessible field names" do
+    get family_tasks_path(list: @list.id)
+    assert_select ".quick-task label[for=quick_task_title]", text: "Task name"
+    assert_select "select[aria-label='Task list']"
+    assert_select "select[aria-label='Assign to']"
+    assert_select "input[aria-label='Tags']"
+    assert_select ".tools input[type=search]", count: 1
+    assert_select "#open .fa-task-title", text: "Replace the faucet"
+    assert_select ".tools button[aria-pressed=true]", text: /Open/
+  end
+
   test "a blank quick-add goes back to the list with the error and the tasks still showing" do
     post family_tasks_path, params: { quick: 1, list: @list.id, family_task: { title: " ", list_id: @list.id } }
     assert_redirected_to family_tasks_path(list: @list.id)

@@ -14,7 +14,8 @@
       <div class="small fa-muted text-truncate"><%= task.notes.to_s.squish.truncate(90) %></div>
     <% end %>
     <div class="fa-task-meta">
-      <span class="fa-chip" style="background: <%= task.list.color %>1a; color: <%= task.list.color %>"><%= task.list.name %></span>
+      <%= render "due_date", task: task %>
+      <% unless local_assigns[:compact] && @list %><span class="fa-chip" style="background: <%= task.list.color %>1a; color: <%= task.list.color %>"><%= task.list.name %></span><% end %>
       <% task.tag_list.each do |tag| %><span class="fa-chip"><%= tag %></span><% end %>
       <% if task.assignee %><span><%= task.assignee.display_name %></span><% end %>
       <% if task.done? %>
@@ -24,8 +25,10 @@
   </div>
 
   <div class="fa-actions">
+    <% if local_assigns[:compact] %><details name="actions"><summary aria-label="Actions for <%= task.title %>">•••</summary><div><% end %>
     <%= link_to "Edit", edit_family_task_path(task), class: "small text-decoration-none fa-muted me-2" %>
     <%= link_to "Archive", family_task_path(task), method: :delete,
                 data: { confirm: "Archive “#{task.title}”?" }, class: "small text-decoration-none fa-muted" %>
+    <% if local_assigns[:compact] %></div></details><% end %>
   </div>
 </div>

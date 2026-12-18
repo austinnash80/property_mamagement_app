@@ -6,6 +6,7 @@
   <h2>To-do</h2>
   <p class="fa-muted mb-0">A card for each list — tap one to see everything on it.</p>
 </div>
+<%= render "list_switcher" %>
 
 <%# Quick-add lives here too, so capturing a task never needs a detour. %>
 <%= form_with model: @task, url: family_tasks_path, local: true, class: "mb-4" do |f| %>
@@ -18,6 +19,7 @@
     <% end %>
     <%= f.submit "Add", class: "btn btn-primary" %>
   </div>
+      <%= render "due_field", f: f %>
   <div class="mt-1"><%= render "family/shared/notify_checkbox", compact: true, id: "quick" %></div>
 <% end %>
 
@@ -35,6 +37,7 @@
             <% tasks.first(preview).each do |task| %>
               <li>
                 <span class="fa-card-title"><%= task.title %></span>
+                <%= render "due_date", task: task %>
               </li>
             <% end %>
           </ul>
