@@ -1,4 +1,16 @@
 class Family::Event < ApplicationRecord
+  CALENDAR_NAMES = %w[Austin Christina Andie].freeze
+
+  def calendar_name
+    person&.display_name || person_label || "Entire family"
+  end
+
+  def calendar_color
+    return "family" unless person || person_label
+
+    CALENDAR_NAMES.find { |name| calendar_name.split.first.to_s.casecmp?(name) }&.downcase || "other"
+  end
+
   belongs_to :person,     class_name: "User", optional: true
   belongs_to :created_by, class_name: "User", optional: true
 

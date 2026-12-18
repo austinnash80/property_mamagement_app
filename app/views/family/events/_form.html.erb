@@ -87,7 +87,17 @@
     </div>
     <div class="col-sm-6">
       <%= f.label :person_id, "Who it's for", class: "form-label" %>
-      <%= f.collection_select :person_id, @people, :id, :display_name, { include_blank: "Everyone" }, class: "form-select" %>
+      <% choices = @people.map { |user| [user.display_name, user.id] } %>
+      <% Family::Event::CALENDAR_NAMES.each do |name| %>
+        <% unless choices.any? { |label, _| label.split.first.to_s.casecmp?(name) } %>
+          <% choices << [name, "name:#{name}"] %>
+        <% end %>
+      <% end %>
+      <% selected = event.person_id || (event.person_label && "name:#{event.person_label}") %>
+      <% if event.person_label && !choices.any? { |_, value| value == selected } %>
+        <% selected = choices.find { |label, _| label.split.first.to_s.casecmp?(event.person_label) }&.last %>
+      <% end %>
+      <%= f.select :person_id, choices, { include_blank: "Entire family", selected: selected }, class: "form-select" %>
     </div>
   </div>
 

@@ -82,7 +82,7 @@ class Family::EventsController < Family::BaseController
   def occurrence_record
     @series.recurrence_overrides.find_by(original_on: @occurrence.original_on) ||
       @series.recurrence_overrides.build(
-        @series.attributes.slice("title", "start_time", "end_time", "location", "notes", "person_id", "created_by_id").merge(
+        @series.attributes.slice("title", "start_time", "end_time", "location", "notes", "person_id", "person_label", "created_by_id").merge(
           starts_on: @occurrence.starts_on, ends_on: @occurrence.ends_on,
           original_on: @occurrence.original_on, repeat_frequency: "none"
         )
@@ -103,7 +103,13 @@ class Family::EventsController < Family::BaseController
   end
 
   def event_params
-    params.require(:family_event)
+    attrs = params.require(:family_event)
           .permit(:title, :starts_on, :ends_on, :start_time, :end_time, :location, :notes, :person_id, :repeat_frequency, :repeat_until, :repeat_weekday, :repeat_day_of_month)
+    if attrs.key?(:person_id)
+      label = Family::Event::CALENDAR_NAMES.find { |name| attrs[:person_id] == "name:#{name}" }
+      attrs[:person_label] = label
+      attrs[:person_id] = nil if label
+    end
+    attrs
   end
 end
